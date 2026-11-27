@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matriks Masters v1.0 — Game Edukasi Matematika SMAN 4 Luwu Utara</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --navy-dark: #0F2C59;
+      --blue-ocean: #1E40AF;
+      --gold-amber: #F59E0B;
+      --gold-yellow: #FACC15;
+      --bg-light: #F8FAFC;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0F2C59 0%, #1E40AF 55%, #1D4ED8 100%);
+      min-height: 100vh;
+      color: #0F172A;
+      font-size: 16px;
+      overflow-x: hidden;
+    }
+
+    /* Pola geometris latar belakang lembut */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+    }
+
+    /* Kurung Siku Matriks yang presisi & responsif */
+    .matrix-wrapper {
+      display: inline-flex;
+      align-items: stretch;
+      position: relative;
+      padding: 6px 10px;
+      margin: 4px;
+    }
+
+    .matrix-wrapper::before,
+    .matrix-wrapper::after {
+      content: "";
+      width: 10px;
+      border: 3.5px solid #0F2C59;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+    }
+
+    .matrix-wrapper::before {
+      left: 0;
+      border-right: none;
+      border-radius: 6px 0 0 6px;
+    }
+
+    .matrix-wrapper::after {
+      right: 0;
+      border-left: none;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Gaya Input Elemen Matriks (Perbaikan LK-4: lega, ramah layar HP kecil, mudah tanda minus) */
+    .matrix-input {
+      width: 58px;
+      height: 50px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: 2.5px solid #94A3B8;
+      border-radius: 10px;
+      background-color: #FFFFFF;
+      color: #0F2C59;
+      transition: all 0.2s ease;
+    }
+
+    @media (min-width: 640px) {
+      .matrix-input {
+        width: 68px;
+        height: 54px;
+        font-size: 1.2rem;
+      }
+    }
+
+    .matrix-input:focus {
+      outline: none;
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.3);
+      background-color: #FFFBEB;
+      transform: scale(1.04);
+    }
+
+    .matrix-input.correct {
+      border-color: #16A34A !important;
+      background-color: #DCFCE7 !important;
+      color: #14532D !important;
+    }
+
+    .matrix-input.incorrect {
+      border-color: #DC2626 !important;
+      background-color: #FEE2E2 !important;
+      color: #7F1D1D !important;
+      animation: shake 0.35s ease-in-out;
+    }
+
+    /* Sel tampilan matriks statis */
+    .matrix-cell {
+      min-width: 46px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      border-radius: 8px;
+      background-color: #EFF6FF;
+      color: #0F2C59;
+      padding: 0 6px;
+    }
+
+    @media (min-width: 640px) {
+      .matrix-cell {
+        min-width: 54px;
+        height: 48px;
+        font-size: 1.15rem;
+      }
+    }
+
+    /* Animasi */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    @keyframes floatBot {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatBot 3s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Tombol 3D Game */
+    .btn-game {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-game:active {
+      transform: translateY(3px);
+    }
+  </style>
+</head>
+<body class="bg-grid-pattern flex flex-col justify-between">
+
+  <!-- HEADER / TOP BAR -->
+  <header class="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+    <button onclick="goHome()" class="flex items-center gap-2.5 bg-white/10 hover:bg-white/20 text-white px-3.5 py-2 rounded-2xl backdrop-blur-sm border border-white/20 transition cursor-pointer" title="Kembali ke Beranda">
+      <div class="w-9 h-9 rounded-xl bg-amber-400 text-[#0F2C59] flex items-center justify-center font-extrabold text-lg shadow">
+        [M]
+      </div>
+      <div class="text-left leading-tight">
+        <div class="font-extrabold text-sm sm:text-base tracking-wide text-amber-300">MATRIKS MASTERS</div>
+        <div class="text-[11px] sm:text-xs text-blue-100">SMAN 4 Luwu Utara</div>
+      </div>
+    </button>
+
+    <div class="flex items-center gap-2">
+      <!-- Info Siswa Aktif -->
+      <div id="headerStudentBadge" class="hidden sm:flex items-center gap-1.5 bg-white/15 text-white px-3 py-1.5 rounded-xl text-xs font-medium border border-white/20">
+        <span>👤</span>
+        <span id="headerStudentName">Siswa Fase F</span>
+      </div>
+
+      <!-- Tombol Petunjuk Cepat -->
+      <button onclick="openGuideModal()" class="btn-game bg-white/15 hover:bg-white/25 text-white p-2.5 rounded-xl border border-white/25 flex items-center gap-1.5 text-sm font-semibold" title="Petunjuk & Materi Ringkas">
+        <span>📖</span>
+        <span class="hidden sm:inline">Materi</span>
+      </button>
+
+      <!-- Tombol Mute / Unmute Audio -->
+      <button id="btnAudioToggle" onclick="toggleAudio()" class="btn-game bg-amber-400 hover:bg-amber-300 text-[#0F2C59] p-2.5 rounded-xl font-bold shadow-md flex items-center gap-1 text-sm" title="Suara Aktif/Nonaktif">
+        <span id="audioIcon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="w-full max-w-4xl mx-auto px-4 py-3 flex-1 flex flex-col justify-center">
+
+    <!-- ==================== 1. HALAMAN BERANDA ==================== -->
+    <section id="screen-home" class="animate-pop bg-white rounded-3xl shadow-2xl border-4 border-amber-400/80 p-6 sm:p-8 text-center">
+      <!-- Maskot Robot Kalkulator Pintar (Inline SVG) -->
+      <div class="flex justify-center mb-4">
+        <div class="relative animate-float">
+          <svg width="110" height="110" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Maskot Matriks Masters">
+            <!-- Antena -->
+            <line x1="60" y1="12" x2="60" y2="26" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="60" cy="10" r="6" fill="#FACC15" stroke="#0F2C59" stroke-width="3"/>
+            <!-- Telinga -->
+            <rect x="14" y="48" width="10" height="24" rx="5" fill="#F59E0B" stroke="#0F2C59" stroke-width="3"/>
+            <rect x="96" y="48" width="10" height="24" rx="5" fill="#F59E0B" stroke="#0F2C59" stroke-width="3"/>
+            <!-- Kepala Robot -->
+            <rect x="24" y="26" width="72" height="64" rx="18" fill="#0F2C59" stroke="#1E40AF" stroke-width="4"/>
+            <!-- Layar Wajah -->
+            <rect x="33" y="36" width="54" height="34" rx="10" fill="#EFF6FF"/>
+            <!-- Mata Bahagia -->
+            <circle cx="47" cy="51" r="5.5" fill="#0F2C59"/>
+            <circle cx="49" cy="49" r="2" fill="#FFFFFF"/>
+            <circle cx="73" cy="51" r="5.5" fill="#0F2C59"/>
+            <circle cx="75" cy="49" r="2" fill="#FFFFFF"/>
+            <!-- Senyum -->
+            <path d="M52 60C55 64 65 64 68 60" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Tombol Kalkulator di Dada -->
+            <rect x="36" y="94" width="48" height="18" rx="8" fill="#1E40AF"/>
+            <text x="60" y="107" text-anchor="middle" fill="#FACC15" font-size="11" font-weight="800">[ A + B ]</text>
+          </svg>
+        </div>
+      </div>
+
+      <span class="inline-block bg-blue-100 text-[#0F2C59] font-bold text-xs sm:text-sm px-3.5 py-1 rounded-full mb-2">
+        Matematika SMA Fase F • SMAN 4 Luwu Utara • Versi Final v1.0
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-[#0F2C59] tracking-tight mb-2">
+        MATRIKS <span class="text-amber-500">MASTERS</span>
+      </h1>
+      <p class="text-slate-600 text-base max-w-xl mx-auto mb-6 leading-relaxed">
+        Kuasai konsep <strong>Ordo, Baris-Kolom, Penjumlahan, dan Pengurangan Matriks</strong> melalui misi interaktif yang seru dan menantang!
+      </p>
+
+      <!-- Input Nama Siswa (Opsional / Personal) -->
+      <div class="max-w-md mx-auto mb-6 text-left bg-slate-50 p-4 rounded-2xl border-2 border-slate-200">
+        <label for="studentNameInput" class="block text-sm font-bold text-[#0F2C59] mb-1.5">
+          🧑‍🎓 Nama Lengkap Siswa <span class="text-slate-400 font-normal">(Opsional di awal)</span>
+        </label>
+        <input
+          type="text"
+          id="studentNameInput"
+          placeholder="Contoh: Andi Muhammad Alif"
+          class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none text-base font-medium text-slate-800 bg-white"
+        />
+      </div>
+
+      <!-- Tombol Utama -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md mx-auto mb-6">
+        <button onclick="startGame()" class="btn-game w-full sm:w-auto flex-1 bg-amber-400 hover:bg-amber-300 text-[#0F2C59] font-extrabold text-lg px-6 py-3.5 rounded-2xl shadow-[0_5px_0_#B45309] flex items-center justify-center gap-2 cursor-pointer">
+          <span>🚀</span>
+          <span>Mulai Bermain</span>
+        </button>
+        <button onclick="openGuideModal()" class="btn-game w-full sm:w-auto bg-[#0F2C59] hover:bg-[#1E40AF] text-white font-bold text-base px-5 py-3.5 rounded-2xl shadow-[0_5px_0_#091A36] flex items-center justify-center gap-2 cursor-pointer">
+          <span>📘</span>
+          <span>Petunjuk</span>
+        </button>
+      </div>
+
+      <!-- Ringkasan Progres Bintang -->
+      <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-center gap-3 text-sm">
+        <span class="font-semibold text-slate-500">Progres Misi Kamu:</span>
+        <span id="homeProgressBadge" class="bg-amber-100 text-amber-800 font-bold px-3.5 py-1 rounded-full">
+          ⭐ 0 / 4 Level Selesai
+        </span>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MENU PILIH LEVEL ==================== -->
+    <section id="screen-levels" class="hidden animate-pop bg-white rounded-3xl shadow-2xl border-4 border-amber-400/80 p-5 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-slate-100">
+        <div>
+          <h2 class="text-2xl font-extrabold text-[#0F2C59]">Pilih Misi Belajar</h2>
+          <p class="text-slate-600 text-sm sm:text-base">Selesaikan setiap level secara berurutan atau pilih misi yang ingin dilatih.</p>
+        </div>
+        <button onclick="goHome()" class="self-start sm:self-auto text-sm font-bold text-[#1E40AF] hover:underline px-3 py-1.5 rounded-xl bg-blue-50">
+          ← Beranda
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Level 1 -->
+        <div onclick="selectLevel(1)" class="btn-game group cursor-pointer bg-slate-50 hover:bg-blue-50 border-2 border-slate-200 hover:border-[#1E40AF] rounded-2xl p-5 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-[#0F2C59] text-amber-300 text-xs font-extrabold px-3 py-1 rounded-full">LEVEL 1</span>
+              <span id="badge-lvl-1" class="text-xs font-bold text-slate-400">Belum Selesai</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#0F2C59] group-hover:text-[#1E40AF] mb-1">Kenali Matriks & Ordo</h3>
+            <p class="text-sm text-slate-600 mb-3">Eksplorasi interaktif sorot baris-kolom & 5 soal identifikasi ordo serta posisi elemen.</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+            <span class="text-xs font-semibold text-slate-500">Eksplorasi + 5 Soal</span>
+            <span class="text-sm font-extrabold text-[#1E40AF]">Mainkan →</span>
+          </div>
+        </div>
+
+        <!-- Level 2 -->
+        <div onclick="selectLevel(2)" class="btn-game group cursor-pointer bg-slate-50 hover:bg-blue-50 border-2 border-slate-200 hover:border-[#1E40AF] rounded-2xl p-5 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-[#1E40AF] text-white text-xs font-extrabold px-3 py-1 rounded-full">LEVEL 2</span>
+              <span id="badge-lvl-2" class="text-xs font-bold text-slate-400">Belum Selesai</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#0F2C59] group-hover:text-[#1E40AF] mb-1">Misi Penjumlahan Matriks</h3>
+            <p class="text-sm text-slate-600 mb-3">Jumlahkan elemen-elemen seletak dari ordo 2×2 hingga 2×3 dengan koreksi instan.</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+            <span class="text-xs font-semibold text-slate-500">5 Soal Bertingkat</span>
+            <span class="text-sm font-extrabold text-[#1E40AF]">Mainkan →</span>
+          </div>
+        </div>
+
+        <!-- Level 3 -->
+        <div onclick="selectLevel(3)" class="btn-game group cursor-pointer bg-slate-50 hover:bg-blue-50 border-2 border-slate-200 hover:border-[#1E40AF] rounded-2xl p-5 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-[#0F2C59] text-amber-300 text-xs font-extrabold px-3 py-1 rounded-full">LEVEL 3</span>
+              <span id="badge-lvl-3" class="text-xs font-bold text-slate-400">Belum Selesai</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#0F2C59] group-hover:text-[#1E40AF] mb-1">Misi Pengurangan Matriks</h3>
+            <p class="text-sm text-slate-600 mb-3">Latih ketelitian operasi pengurangan bilangan bulat positif & negatif antar-elemen seletak.</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+            <span class="text-xs font-semibold text-slate-500">5 Soal Tantangan Minus</span>
+            <span class="text-sm font-extrabold text-[#1E40AF]">Mainkan →</span>
+          </div>
+        </div>
+
+        <!-- Misi Master -->
+        <div onclick="selectLevel(4)" class="btn-game group cursor-pointer bg-gradient-to-br from-amber-50 to-amber-100/80 hover:from-amber-100 hover:to-amber-200/80 border-2 border-amber-400 rounded-2xl p-5 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-amber-500 text-[#0F2C59] text-xs font-extrabold px-3 py-1 rounded-full">🏆 MISI MASTER</span>
+              <span id="badge-lvl-4" class="text-xs font-bold text-amber-800">Evaluasi Akhir</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#0F2C59] mb-1">Tantangan Campuran (10 Soal)</h3>
+            <p class="text-sm text-slate-700 mb-3">Uji kemampuan menyeluruh (Ordo, Penjumlahan, Pengurangan), raih lencana & kirim rekap ke guru!</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-amber-300/70">
+            <span class="text-xs font-bold text-amber-900">10 Soal • Skor 0–100</span>
+            <span class="text-sm font-extrabold text-[#0F2C59]">Mulai Ujian →</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. AREA PERMAINAN (LEVEL 1 - 4) ==================== -->
+    <section id="screen-play" class="hidden animate-pop bg-white rounded-3xl shadow-2xl border-4 border-amber-400/80 p-5 sm:p-7">
+      <!-- Header Level -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-slate-100">
+        <div>
+          <span id="playLevelTag" class="inline-block bg-[#0F2C59] text-amber-300 text-xs font-extrabold px-3 py-1 rounded-full mb-1">LEVEL 1</span>
+          <h2 id="playLevelTitle" class="text-xl sm:text-2xl font-extrabold text-[#0F2C59]">Judul Level</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="bg-amber-100 text-amber-900 font-extrabold px-3.5 py-1.5 rounded-xl text-sm">
+            Skor: <span id="playCurrentScore">0</span>
+          </div>
+          <button onclick="backToLevels()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-sm">
+            Daftar Level
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar Soal -->
+      <div id="questionProgressWrapper" class="mb-5">
+        <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-600 mb-1.5">
+          <span id="questionCounterText">Soal 1 dari 5</span>
+          <span id="questionTopicText" class="text-[#1E40AF]">Topik</span>
+        </div>
+        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+          <div id="questionProgressBar" class="h-full bg-amber-400 transition-all duration-300 rounded-full" style="width: 20%;"></div>
+        </div>
+      </div>
+
+      <!-- KONTEN EKSPLORASI INTERAKTIF KHUSUS LEVEL 1 -->
+      <div id="level1ExplorerBox" class="hidden mb-6 bg-blue-50/80 border-2 border-blue-200 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-extrabold text-[#0F2C59] text-base sm:text-lg">🔍 Eksplorasi Interaktif: Baris & Kolom</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Sentuh/klik angka mana saja di dalam Matriks <strong>P</strong> berordo <strong>3 × 4</strong> di bawah untuk melihat sorotan baris dan kolomnya!</p>
+          </div>
+          <span class="self-start bg-amber-400 text-[#0F2C59] text-xs font-extrabold px-3 py-1 rounded-full">Coba Klik Angkanya!</span>
+        </div>
+
+        <div class="flex flex-col md:flex-row items-center justify-center gap-5 my-3">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-xl text-[#0F2C59]">P =</span>
+            <div class="matrix-wrapper bg-white rounded-xl shadow-sm">
+              <div id="explorerMatrixGrid" class="grid grid-cols-4 gap-2"></div>
+            </div>
+          </div>
+
+          <div id="explorerInfoCard" class="bg-white border-2 border-amber-300 rounded-2xl p-4 text-sm max-w-xs w-full shadow-sm">
+            <div class="font-extrabold text-[#0F2C59] mb-1">📌 Info Elemen Terpilih:</div>
+            <p id="explorerInfoText" class="text-slate-700 leading-relaxed">
+              Klik salah satu elemen pada Matriks P untuk melihat posisi <strong>Baris (i)</strong> dan <strong>Kolom (j)</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="text-center mt-3">
+          <button onclick="startLevel1Quiz()" class="btn-game bg-[#0F2C59] hover:bg-[#1E40AF] text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow">
+            Mulai Latihan Soal Level 1 ↓
+          </button>
+        </div>
+      </div>
+
+      <!-- AREA SOAL AKTIF -->
+      <div id="quizAreaBox">
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-6 mb-4">
+          <p id="questionPrompt" class="text-base sm:text-lg font-bold text-[#0F2C59] mb-4 leading-snug">
+            Pertanyaan akan tampil di sini...
+          </p>
+
+          <!-- Visualisasi Matriks Soal (Untuk Pilihan Ganda / Operasi) -->
+          <div id="questionVisualContainer" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 my-3 overflow-x-auto py-2">
+            <!-- Diisi dinamis oleh JS -->
+          </div>
+
+          <!-- Bantuan Tombol Tanda Minus Cepat untuk HP (Perbaikan LK-4) -->
+          <div id="mobileHelperBar" class="hidden mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm text-slate-600 font-medium">
+              💡 Tips HP: Gunakan tombol bantu jika tanda minus sulit dijangkau di keyboard:
+            </span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="insertMinusToActiveInput()" class="btn-game bg-[#0F2C59] hover:bg-[#1E40AF] text-amber-300 font-extrabold px-4 py-2 rounded-xl text-base shadow">
+                Sisipkan Minus ( − )
+              </button>
+              <button type="button" onclick="clearActiveInput()" class="btn-game bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-2 rounded-xl text-sm">
+                Hapus
+              </button>
+            </div>
+          </div>
+
+          <!-- Pilihan Ganda (Khusus soal Ordo / Identifikasi Elemen) -->
+          <div id="mcqOptionsContainer" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+            <!-- Diisi dinamis oleh JS -->
+          </div>
+        </div>
+
+        <!-- Kotak Umpan Balik & Pembahasan Langkah demi Langkah -->
+        <div id="feedbackBox" class="hidden animate-pop rounded-2xl p-4 sm:p-5 mb-4 border-2">
+          <div class="flex items-center gap-2 font-extrabold text-base sm:text-lg mb-1.5" id="feedbackTitle">
+            <!-- Status Benar / Salah -->
+          </div>
+          <div id="feedbackExplanation" class="text-sm sm:text-base leading-relaxed space-y-1">
+            <!-- Langkah pembahasan -->
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Bawah -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="validationWarning" class="text-sm font-semibold text-red-600 hidden">
+            ⚠️ Lengkapi semua kotak jawaban terlebih dahulu!
+          </div>
+          <div class="ml-auto flex items-center gap-3 w-full sm:w-auto justify-end">
+            <button id="btnCheckAnswer" onclick="checkCurrentAnswer()" class="btn-game w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-[#0F2C59] font-extrabold text-base px-6 py-3 rounded-2xl shadow-[0_4px_0_#B45309] cursor-pointer">
+              ✅ Cek Jawaban
+            </button>
+            <button id="btnNextQuestion" onclick="nextQuestion()" class="hidden btn-game w-full sm:w-auto bg-[#0F2C59] hover:bg-[#1E40AF] text-white font-extrabold text-base px-6 py-3 rounded-2xl shadow-[0_4px_0_#091A36] cursor-pointer">
+              Lanjut Soal →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. LAYAR HASIL AKHIR & REKAP ==================== -->
+    <section id="screen-result" class="hidden animate-pop bg-white rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-8 text-center">
+      <!-- Lencana Penghargaan -->
+      <div class="flex justify-center mb-3">
+        <div id="resultBadgeIcon" class="w-24 h-24 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 border-4 border-[#0F2C59] flex items-center justify-center text-5xl shadow-lg animate-float">
+          🏆
+        </div>
+      </div>
+
+      <span id="resultLevelSubtitle" class="inline-block bg-blue-100 text-[#0F2C59] font-extrabold text-xs sm:text-sm px-3.5 py-1 rounded-full mb-2">
+        HASIL MISI SELESAI
+      </span>
+      <h2 id="resultBadgeTitle" class="text-2xl sm:text-3xl font-extrabold text-[#0F2C59] mb-1">
+        MATRIKS MASTER!
+      </h2>
+      <p id="resultStudentDisplay" class="text-slate-600 font-semibold text-base mb-5">
+        Siswa: Andi Muhammad Alif • SMAN 4 Luwu Utara
+      </p>
+
+      <!-- Kartu Skor Besar -->
+      <div class="max-w-md mx-auto bg-gradient-to-br from-[#0F2C59] to-[#1E40AF] text-white rounded-2xl p-5 mb-5 shadow-lg">
+        <div class="text-xs uppercase tracking-wider text-amber-300 font-bold mb-1">Skor Akhir Kamu</div>
+        <div class="text-5xl font-extrabold text-white mb-1"><span id="finalScoreValue">100</span><span class="text-xl text-blue-200">/100</span></div>
+        <div id="finalCorrectSummary" class="text-sm text-blue-100 font-medium">
+          Benar 10 dari 10 Soal
+        </div>
+      </div>
+
+      <!-- Ringkasan Riwayat Soal -->
+      <div class="max-w-xl mx-auto text-left mb-6">
+        <h3 class="font-extrabold text-[#0F2C59] text-sm sm:text-base mb-2">📋 Ringkasan Pengerjaan Soal:</h3>
+        <div id="resultHistoryList" class="max-h-48 overflow-y-auto space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200 text-sm">
+          <!-- Diisi dinamis -->
+        </div>
+      </div>
+
+      <!-- Input Nama Jika Belum Diisi (Untuk Rekap Guru) -->
+      <div id="resultNamePromptBox" class="max-w-md mx-auto mb-5 text-left bg-amber-50 border-2 border-amber-300 p-3.5 rounded-2xl">
+        <label for="resultNameInput" class="block text-xs font-extrabold text-[#0F2C59] mb-1">
+          ✏️ Pastikan Nama Lengkap Terisi Sebelum Mengirim Rekap:
+        </label>
+        <input type="text" id="resultNameInput" oninput="syncStudentName(this.value)" placeholder="Ketik nama lengkap kamu..." class="w-full px-3.5 py-2 rounded-xl border border-amber-400 bg-white text-sm font-semibold text-slate-800 focus:outline-none" />
+      </div>
+
+      <!-- Tombol Aksi Hasil (Termasuk tombol Ulangi Level sesuai perbaikan LK-4) -->
+      <div class="flex flex-wrap items-center justify-center gap-3 max-w-2xl mx-auto">
+        <button onclick="retryCurrentLevel()" class="btn-game bg-amber-400 hover:bg-amber-300 text-[#0F2C59] font-extrabold px-5 py-3 rounded-2xl shadow-[0_4px_0_#B45309] text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+          <span>🔄</span>
+          <span>Ulangi Level</span>
+        </button>
+
+        <button onclick="copyScoreSummary()" class="btn-game bg-slate-100 hover:bg-slate-200 text-[#0F2C59] font-bold px-5 py-3 rounded-2xl border-2 border-slate-300 text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+          <span>📋</span>
+          <span>Salin Ringkasan Skor</span>
+        </button>
+
+        <button onclick="openRecapModal()" class="btn-game bg-[#0F2C59] hover:bg-[#1E40AF] text-white font-extrabold px-5 py-3 rounded-2xl shadow-[0_4px_0_#091A36] text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+          <span>📤</span>
+          <span>Kirim Rekap ke Guru</span>
+        </button>
+
+        <button onclick="backToLevels()" class="btn-game w-full sm:w-auto text-sm font-bold text-[#1E40AF] hover:underline px-4 py-2">
+          Pilih Level Lain →
+        </button>
+      </div>
+
+      <!-- Notifikasi Copy -->
+      <div id="copyToast" class="hidden mt-3 inline-block bg-green-100 text-green-800 font-bold text-xs px-4 py-2 rounded-full border border-green-300">
+        ✅ Ringkasan skor berhasil disalin ke clipboard!
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="w-full text-center text-blue-100/90 text-xs py-4 px-4">
+    <strong>Matriks Masters v1.0</strong> • Dikembangkan oleh <strong>Hilfa A. Manggala</strong> — SMAN 4 Luwu Utara © 2026 (Lisensi Pendidikan CC BY-NC 4.0)
+  </footer>
+
+  <!-- ==================== MODAL PETUNJUK & RINGKASAN MATERI ==================== -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-pop bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-7 border-4 border-amber-400 shadow-2xl text-left">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+        <h3 class="text-xl sm:text-2xl font-extrabold text-[#0F2C59]">📖 Petunjuk & Ringkasan Materi</h3>
+        <button onclick="closeGuideModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-red-100 text-slate-700 hover:text-red-600 font-extrabold text-lg flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+        <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200">
+          <h4 class="font-extrabold text-[#0F2C59] mb-1">1. Ordo & Posisi Elemen Matriks</h4>
+          <p>Ordo matriks dinyatakan sebagai <strong>Baris × Kolom</strong> (m × n). Elemen <strong>a<sub>ij</sub></strong> berarti angka yang terletak pada <strong>baris ke-i</strong> (mendatar) dan <strong>kolom ke-j</strong> (menurun).</p>
+        </div>
+
+        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+          <h4 class="font-extrabold text-[#0F2C59] mb-1">2. Penjumlahan & Pengurangan Matriks</h4>
+          <p>Dua matriks dapat dijumlahkan atau dikurangkan jika memiliki <strong>ordo yang sama</strong>. Operasikan elemen-elemen yang <strong>seletak</strong> (posisi baris dan kolom sama).</p>
+          <p class="mt-1 font-semibold text-[#0F2C59]">Ingat aturan tanda negatif: <code class="bg-white px-2 py-0.5 rounded border">a - (-b) = a + b</code></p>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <h4 class="font-extrabold text-[#0F2C59] mb-1">3. Aturan Main & Lencana</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Selesaikan <strong>Level 1, 2, 3</strong> untuk melatih setiap sub-materi dengan pembahasan langkah demi langkah.</li>
+            <li>Taklukkan <strong>Misi Master (10 Soal Campuran)</strong> dan raih skor minimal <strong>80</strong> untuk mendapatkan gelar <strong>🏆 Matriks Master</strong>!</li>
+          </ul>
+        </div>
+
+        <div class="bg-blue-50/70 p-4 rounded-2xl border border-blue-200 text-xs sm:text-sm">
+          <h4 class="font-extrabold text-[#0F2C59] mb-1">4. Kredit Aset & Hak Cipta (v1.0)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-600">
+            <li><strong>Kode Aplikasi & Bank Soal:</strong> Hilfa A. Manggala (SMAN 4 Luwu Utara) — Lisensi Pendidikan <em>CC BY-NC 4.0</em>.</li>
+            <li><strong>Tipografi Antarmuka:</strong> Google Fonts (<em>Poppins</em>) — <em>SIL Open Font License (OFL)</em>.</li>
+            <li><strong>Efek Audio & Ikon:</strong> Sintesis Web Audio API bawaan peramban & Ikon SVG/Unicode (<em>MIT License</em>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-6 text-right">
+        <button onclick="closeGuideModal()" class="btn-game bg-[#0F2C59] hover:bg-[#1E40AF] text-white font-bold px-6 py-2.5 rounded-xl">
+          Siap Bermain!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KIRIM REKAP KE GURU (PERBAIKAN LK-4) ==================== -->
+  <div id="recapModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-pop bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-amber-400 shadow-2xl text-left">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+        <h3 class="text-xl font-extrabold text-[#0F2C59]">📤 Rekap Hasil ke Guru</h3>
+        <button onclick="closeRecapModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-red-100 text-slate-700 font-extrabold">✕</button>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-3">
+        Data hasil pengerjaan Anda telah diformat otomatis (<em>pre-filled</em>) agar tidak perlu mengetik ulang skor secara manual:
+      </p>
+
+      <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 text-sm space-y-1.5 mb-4 font-medium text-slate-800">
+        <div><strong>Nama Siswa:</strong> <span id="recapModalName">-</span></div>
+        <div><strong>Satuan Pendidikan:</strong> SMAN 4 Luwu Utara (Fase F)</div>
+        <div><strong>Misi / Level:</strong> <span id="recapModalLevel">-</span></div>
+        <div><strong>Skor Akhir:</strong> <span id="recapModalScore" class="text-[#1E40AF] font-extrabold">-</span></div>
+        <div><strong>Predikat:</strong> <span id="recapModalBadge">-</span></div>
+        <div><strong>Waktu Selesai:</strong> <span id="recapModalTime">-</span></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <a id="googleFormPrefillLink" href="#" target="_blank" rel="noopener noreferrer" onclick="handleFormRedirect(event)" class="btn-game w-full bg-amber-400 hover:bg-amber-300 text-[#0F2C59] font-extrabold py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 text-sm sm:text-base">
+          <span>🌐</span>
+          <span>Buka Google Forms (Terisi Otomatis)</span>
+        </a>
+
+        <button onclick="copyScoreSummary(); closeRecapModal();" class="btn-game w-full bg-[#0F2C59] hover:bg-[#1E40AF] text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2">
+          <span>📋</span>
+          <span>Salin Bukti Laporan untuk WhatsApp / LMS</span>
+        </button>
+      </div>
+
+      <p id="recapStatusNote" class="hidden mt-3 text-xs text-green-700 bg-green-50 p-2.5 rounded-xl border border-green-200 font-semibold">
+        ✅ Tautan parameter rekap otomatis berhasil diproses! Data Anda siap dikirimkan ke Ibu/Bapak Hilfa A. Manggala.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIKA GAME & AUDIO ==================== -->
+  <script>
+    // ================== 1. SISTEM AUDIO (WEB AUDIO API) ==================
+    let audioEnabled = true;
+    let audioCtx = null;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!audioEnabled) return;
+      try {
+        initAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.07);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'correct') {
+          // Nada ceria naik (C5 - E5 - G5)
+          const freqs = [523.25, 659.25, 783.99];
+          freqs.forEach((f, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + idx * 0.09);
+            g.gain.setValueAtTime(0.16, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.22);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.09);
+            o.stop(now + idx * 0.09 + 0.22);
+          });
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.28);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'win') {
+          const fanfare = [523.25, 659.25, 783.99, 1046.5];
+          fanfare.forEach((f, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + idx * 0.12);
+            g.gain.setValueAtTime(0.18, now + idx * 0.12);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.35);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.12);
+            o.stop(now + idx * 0.12 + 0.35);
+          });
+        }
+      } catch (e) {
+        // Abaikan jika browser memblokir audio
+      }
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('audioIcon').textContent = audioEnabled ? '🔊' : '🔇';
+      if (audioEnabled) playSound('click');
+    }
+
+    // ================== 2. BANK SOAL AKURAT SECARA MATEMATIS ==================
+    const BANK_LEVEL_1 = [
+      {
+        type: 'mcq',
+        topic: 'Identifikasi Ordo Matriks',
+        prompt: 'Perhatikan Matriks A berikut. Berapakah ordo dari Matriks A?',
+        matrixA: [
+          [4, -2, 7],
+          [1, 5, 0]
+        ],
+        options: ['2 × 3', '3 × 2', '2 × 2', '3 × 3'],
+        answer: '2 × 3',
+        explanation: 'Matriks A memiliki <strong>2 baris</strong> (mendatar) dan <strong>3 kolom</strong> (menurun), sehingga ordonya adalah <strong>2 × 3</strong>.'
+      },
+      {
+        type: 'mcq',
+        topic: 'Posisi Elemen Matriks',
+        prompt: 'Pada Matriks B di bawah ini, berapakah nilai elemen b₂₃ (baris ke-2, kolom ke-3)?',
+        matrixA: [
+          [6, 1, -4, 9],
+          [3, 8, -7, 2],
+          [0, 5, 11, -1]
+        ],
+        options: ['-7', '8', '5', '-4'],
+        answer: '-7',
+        explanation: 'Elemen <strong>b₂₃</strong> berada pada <strong>baris ke-2</strong> [3, 8, -7, 2] dan <strong>kolom ke-3</strong> [-4, -7, 11]. Pertemuannya adalah angka <strong>-7</strong>.'
+      },
+      {
+        type: 'mcq',
+        topic: 'Identifikasi Ordo Matriks',
+        prompt: 'Tentukan ordo dari Matriks C berikut ini!',
+        matrixA: [
+          [9, -3],
+          [4, 2],
+          [-6, 1],
+          [7, 0]
+        ],
+        options: ['4 × 2', '2 × 4', '4 × 4', '2 × 2'],
+        answer: '4 × 2',
+        explanation: 'Matriks C terdiri atas <strong>4 baris</strong> dan <strong>2 kolom</strong>, maka ordonya adalah <strong>4 × 2</strong>.'
+      },
+      {
+        type: 'mcq',
+        topic: 'Posisi Elemen Matriks',
+        prompt: 'Diketahui Matriks D berikut. Elemen angka 12 terletak pada posisi...',
+        matrixA: [
+          [2, 5, 8],
+          [10, 12, 14],
+          [16, 18, 20]
+        ],
+        options: ['d₂₂ (Baris 2, Kolom 2)', 'd₂₁ (Baris 2, Kolom 1)', 'd₁₂ (Baris 1, Kolom 2)', 'd₃₂ (Baris 3, Kolom 2)'],
+        answer: 'd₂₂ (Baris 2, Kolom 2)',
+        explanation: 'Angka <strong>12</strong> tepat berada di tengah, yaitu pada <strong>baris ke-2</strong> dan <strong>kolom ke-2</strong> (d₂₂).'
+      },
+      {
+        type: 'mcq',
+        topic: 'Operasi Elemen Matriks',
+        prompt: 'Berdasarkan Matriks E di bawah, berapakah hasil dari e₁₂ + e₃₁?',
+        matrixA: [
+          [5, -3, 2],
+          [4, 1, 6],
+          [9, 0, -2]
+        ],
+        options: ['6', '12', '1', '-5'],
+        answer: '6',
+        explanation: 'Elemen <strong>e₁₂</strong> (baris 1, kolom 2) = <strong>-3</strong>, dan <strong>e₃₁</strong> (baris 3, kolom 1) = <strong>9</strong>. Jadi, -3 + 9 = <strong>6</strong>.'
+      }
+    ];
+
+    const BANK_LEVEL_2 = [
+      {
+        type: 'matrix_op',
+        op: '+',
+        topic: 'Penjumlahan Ordo 2×2 (Positif)',
+        prompt: 'Hitunglah hasil penjumlahan Matriks A + Matriks B pada kotak-kotak yang tersedia!',
+        matrixA: [
+          [3, 5],
+          [2, 4]
+        ],
+        matrixB: [
+          [6, 1],
+          [7, 3]
+        ],
+        expected: [
+          [9, 6],
+          [9, 7]
+        ]
+      },
+      {
+        type: 'matrix_op',
+        op: '+',
+        topic: 'Penjumlahan Ordo 2×2 (Negatif)',
+        prompt: 'Perhatikan tanda negatif! Tentukan hasil penjumlahan Matriks A + Matriks B berikut:',
+        matrixA: [
+          [-4, 7],
+          [6, -2]
+        ],
+        matrixB: [
+          [9, -3],
+          [-6, -5]
+        ],
+        expected: [
+          [5, 4],
+          [0, -7]
+        ]
+      },
+      {
+        type: 'matrix_op',
+        op: '+',
+        topic: 'Penjumlahan Ordo 2×3',
+        prompt: 'Jumlahkan elemen-elemen seletak pada matriks berordo 2 × 3 berikut:',
+        matrixA: [
+          [2, -5, 8],
+          [-1, 4, 0]
+        ],
+        matrixB: [
+          [7, 3, -4],
+          [5, -9, 6]
+        ],
+        expected: [
+          [9, -2, 4],
+          [4, -5, 6]
+        ]
+      },
+      {
+        type: 'matrix_op',
+        op: '+',
+        topic: 'Penjumlahan Ordo 3×2',
+        prompt: 'Lengkapi setiap elemen matriks hasil penjumlahan berordo 3 × 2 di bawah ini:',
+        matrixA: [
+          [-8, 3],
+          [5, -7],
+          [11, -2]
+        ],
+        matrixB: [
+          [4, -3],
+          [-9, 10],
+          [-6, -4]
+        ],
+        expected: [
+          [-4, 0],
+          [-4, 3],
+          [5, -6]
+        ]
+      },
+      {
+        type: 'matrix_op',
+        op: '+',
+        topic: 'Penjumlahan Ordo 3×3',
+        prompt: 'Tantangan terakhir Level 2! Jumlahkan dua matriks berordo 3 × 3 berikut:',
+        matrixA: [
+          [1, -2, 3],
+          [4, 0, -5],
+          [-6, 7, 2]
+        ],
+        matrixB: [
+          [-3, 5, -1],
+          [2, -4, 8],
+          [6, -3, -7]
+        ],
+        expected: [
+          [-2, 3, 2],
+          [6, -4, 3],
+          [0, 4, -5]
+        ]
+      }
+    ];
+
+    const BANK_LEVEL_3 = [
+      {
+        type: 'matrix_op',
+        op: '-',
+        topic: 'Pengurangan Ordo 2×2 Dasar',
+        prompt: 'Hitunglah hasil pengurangan Matriks A − Matriks B berikut ini:',
+        matrixA: [
+          [8, 6],
+          [5, 9]
+        ],
+        matrixB: [
+          [3, 4],
+          [7, 2]
+        ],
+        expected: [
+          [5, 2],
+          [-2, 7]
+        ]
+      },
+      {
+        type: 'matrix_op',
+        op: '-',
+        topic: 'Pengurangan Bilangan Negatif',
+        prompt: 'Hati-hati dengan tanda ganda a − (-b) = a + b! Tentukan hasil Matriks A − Matriks B:',
+        matrixA: [
+          [3, -5],
+          [7, -2]
+        ],
+        matrixB: [
+          [-4, 2],
+          [-3, -6]
+        ],
+        expected: [
+          [7, -7],
+          [10, 4]
+        ]
+      },
+      {
+        type: 'matrix_op',
+        op: '-',
+        topic: 'Pengurangan Ordo 2×3',
+        prompt: 'Kurangkan elemen-elemen seletak pada matriks berordo 2 × 3 di bawah ini:',
+        matrixA: [
+          [6, -1, 4],
+          [-8, 0, 5]
+        ],
+        matrixB: [
+          [9, -5, -2],
+          [-3, 7, 5]
+        ],
+        expected: [
+          [-3, 4, 6],
+          [-5, -7, 0]
+        ]
+      },
+      {
+        type: 'matrix_op',
+        op: '-',
+        topic: 'Pengurangan Ordo 3×2',
+        prompt: 'Teliti tanda negatif! Hitunglah hasil pengurangan matriks berordo 3 × 2 berikut:',
+        matrixA: [
+          [-4, 10],
+          [2, -9],
+          [0, -3]
+        ],
+        matrixB: [
+          [-7, 12],
+          [-5, -4],
+          [6, -8]
+        ],
+        expected: [
+          [3, -2],
+          [7, -5],
+          [-6, 5]
+        ]
+      },
+      {
+        type: 'matrix_op',
+        op: '-',
+        topic: 'Pengurangan Ordo 3×3',
+        prompt: 'Tantangan terakhir Level 3! Selesaikan pengurangan matriks berordo 3 × 3 berikut:',
+        matrixA: [
+          [5, -3, 2],
+          [-1, 6, 0],
+          [4, -7, 8]
+        ],
+        matrixB: [
+          [-2, 4, 5],
+          [-6, -3, 7],
+          [4, -9, -1]
+        ],
+        expected: [
+          [7, -7, -3],
+          [5, 9, -7],
+          [0, 2, 9]
+        ]
+      }
+    ];
+
+    // Misi Master: 10 Soal Campuran (Ordo, Elemen, Penjumlahan, Pengurangan)
+    const BANK_MISI_MASTER = [
+      BANK_LEVEL_1[0],
+      BANK_LEVEL_1[1],
+      BANK_LEVEL_1[4],
+      BANK_LEVEL_2[0],
+      BANK_LEVEL_2[1],
+      BANK_LEVEL_2[2],
+      BANK_LEVEL_3[0],
+      BANK_LEVEL_3[1],
+      BANK_LEVEL_3[2],
+      BANK_LEVEL_3[3]
+    ];
+
+    // ================== 3. STATE APLIKASI ==================
+    let studentName = '';
+    let currentLevel = 1;
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let levelCorrectCount = 0;
+    let questionChecked = false;
+    let selectedMcqOption = null;
+    let activeInputEl = null;
+    let questionHistory = [];
+    let completedLevels = { 1: false, 2: false, 3: false, 4: false };
+
+    // ================== 4. NAVIGASI LAYAR & MODAL ==================
+    function showScreen(screenId) {
+      ['screen-home', 'screen-levels', 'screen-play', 'screen-result'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncStudentName(val) {
+      studentName = val.trim();
+      const homeInput = document.getElementById('studentNameInput');
+      const resInput = document.getElementById('resultNameInput');
+      if (homeInput && homeInput.value !== val) homeInput.value = val;
+      if (resInput && resInput.value !== val) resInput.value = val;
+
+      const badge = document.getElementById('headerStudentBadge');
+      const badgeName = document.getElementById('headerStudentName');
+      if (studentName) {
+        badge.classList.remove('hidden');
+        badgeName.textContent = studentName;
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function goHome() {
+      playSound('click');
+      updateLevelBadges();
+      showScreen('screen-home');
+    }
+
+    function startGame() {
+      playSound('click');
+      const inputVal = document.getElementById('studentNameInput').value;
+      syncStudentName(inputVal);
+      updateLevelBadges();
+      showScreen('screen-levels');
+    }
+
+    function backToLevels() {
+      playSound('click');
+      updateLevelBadges();
+      showScreen('screen-levels');
+    }
+
+    function openGuideModal() {
+      playSound('click');
+      document.getElementById('guideModal').classList.remove('hidden');
+    }
+
+    function closeGuideModal() {
+      playSound('click');
+      document.getElementById('guideModal').classList.add('hidden');
+    }
+
+    function updateLevelBadges() {
+      let doneCount = 0;
+      [1, 2, 3, 4].forEach(lvl => {
+        const el = document.getElementById(`badge-lvl-${lvl}`);
+        if (completedLevels[lvl]) {
+          doneCount++;
+          el.textContent = '⭐ Selesai';
+          el.className = 'text-xs font-extrabold text-green-600 bg-green-100 px-2.5 py-0.5 rounded-full';
+        }
+      });
+      document.getElementById('homeProgressBadge').textContent = `⭐ ${doneCount} / 4 Level Selesai`;
+    }
+
+    // ================== 5. EKSPLORASI INTERAKTIF LEVEL 1 ==================
+    const EXPLORER_MATRIX = [
+      [12, -4, 7, 9],
+      [5, 18, -2, 0],
+      [3, -9, 14, 6]
+    ];
+
+    function initExplorerMatrix() {
+      const grid = document.getElementById('explorerMatrixGrid');
+      grid.innerHTML = '';
+      EXPLORER_MATRIX.forEach((row, rIdx) => {
+        row.forEach((val, cIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = val;
+          btn.dataset.row = rIdx;
+          btn.dataset.col = cIdx;
+          btn.className = 'explorer-cell matrix-cell border-2 border-blue-200 hover:border-amber-400 cursor-pointer transition font-extrabold';
+          btn.onclick = () => highlightExplorerCell(rIdx, cIdx, val);
+          grid.appendChild(btn);
+        });
+      });
+    }
+
+    function highlightExplorerCell(targetRow, targetCol, val) {
+      playSound('click');
+      const cells = document.querySelectorAll('.explorer-cell');
+      cells.forEach(cell => {
+        const r = parseInt(cell.dataset.row, 10);
+        const c = parseInt(cell.dataset.col, 10);
+        cell.className = 'explorer-cell matrix-cell border-2 cursor-pointer transition font-extrabold';
+
+        if (r === targetRow && c === targetCol) {
+          cell.classList.add('bg-amber-400', 'text-[#0F2C59]', 'border-[#0F2C59]', 'scale-110', 'shadow-md');
+        } else if (r === targetRow || c === targetCol) {
+          cell.classList.add('bg-blue-200', 'text-[#0F2C59]', 'border-blue-400');
+        } else {
+          cell.classList.add('bg-[#EFF6FF]', 'text-[#0F2C59]', 'border-blue-200');
+        }
+      });
+
+      document.getElementById('explorerInfoText').innerHTML = `
+        Angka <strong class="text-[#1E40AF] text-base">${val}</strong> berada pada:<br/>
+        • <strong>Baris ke-${targetRow + 1}</strong> (mendatar)<br/>
+        • <strong>Kolom ke-${targetCol + 1}</strong> (menurun)<br/>
+        • Notasi elemen: <strong>p<sub>${targetRow + 1}${targetCol + 1}</sub> = ${val}</strong>
+      `;
+    }
+
+    function startLevel1Quiz() {
+      playSound('click');
+      document.getElementById('quizAreaBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ================== 6. MEMULAI LEVEL & MERENDER SOAL ==================
+    function selectLevel(lvl) {
+      playSound('click');
+      currentLevel = lvl;
+      currentIndex = 0;
+      levelCorrectCount = 0;
+      questionHistory = [];
+
+      const titles = {
+        1: 'Level 1: Kenali Matriks & Ordo',
+        2: 'Level 2: Misi Penjumlahan Matriks',
+        3: 'Level 3: Misi Pengurangan Matriks',
+        4: 'Misi Master: Tantangan Campuran'
+      };
+      const tags = {
+        1: 'LEVEL 1',
+        2: 'LEVEL 2',
+        3: 'LEVEL 3',
+        4: '🏆 MISI MASTER'
+      };
+
+      document.getElementById('playLevelTag').textContent = tags[lvl];
+      document.getElementById('playLevelTitle').textContent = titles[lvl];
+      document.getElementById('playCurrentScore').textContent = '0';
+
+      if (lvl === 1) {
+        currentQuestions = [...BANK_LEVEL_1];
+        document.getElementById('level1ExplorerBox').classList.remove('hidden');
+        initExplorerMatrix();
+      } else if (lvl === 2) {
+        currentQuestions = [...BANK_LEVEL_2];
+        document.getElementById('level1ExplorerBox').classList.add('hidden');
+      } else if (lvl === 3) {
+        currentQuestions = [...BANK_LEVEL_3];
+        document.getElementById('level1ExplorerBox').classList.add('hidden');
+      } else {
+        currentQuestions = [...BANK_MISI_MASTER];
+        document.getElementById('level1ExplorerBox').classList.add('hidden');
+      }
+
+      showScreen('screen-play');
+      renderQuestion();
+    }
+
+    function retryCurrentLevel() {
+      selectLevel(currentLevel);
+    }
+
+    function createStaticMatrixHTML(matrixData, labelText) {
+      const cols = matrixData[0].length;
+      let cellsHTML = '';
+      matrixData.forEach(row => {
+        row.forEach(val => {
+          cellsHTML += `<div class="matrix-cell">${val}</div>`;
+        });
+      });
+
+      return `
+        <div class="flex items-center gap-1.5">
+          ${labelText ? `<span class="font-extrabold text-lg sm:text-xl text-[#0F2C59]">${labelText}</span>` : ''}
+          <div class="matrix-wrapper">
+            <div class="grid gap-2" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
+              ${cellsHTML}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function createInputMatrixHTML(rows, cols) {
+      let inputsHTML = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          inputsHTML += `
+            <input
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              data-r="${r}"
+              data-c="${c}"
+              placeholder="?"
+              aria-label="Baris ${r + 1} Kolom ${c + 1}"
+              onfocus="handleMatrixInputFocus(this)"
+              oninput="sanitizeMatrixInput(this)"
+              class="matrix-input"
+            />
+          `;
+        }
+      }
+
+      return `
+        <div class="matrix-wrapper bg-amber-50/50 rounded-xl">
+          <div class="grid gap-3 sm:gap-3.5" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
+            ${inputsHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleMatrixInputFocus(el) {
+      activeInputEl = el;
+      // Auto-scroll halus agar tidak tertutup keyboard virtual di layar HP (Perbaikan LK-3 & LK-4)
+      setTimeout(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 150);
+    }
+
+    function sanitizeMatrixInput(el) {
+      // Hanya izinkan angka dan tanda minus di depan
+      let v = el.value.replace(/[^0-9-]/g, '');
+      if (v.indexOf('-') > 0) {
+        v = v.replace(/-/g, '');
+      }
+      el.value = v;
+    }
+
+    function insertMinusToActiveInput() {
+      playSound('click');
+      const target = activeInputEl || document.querySelector('.matrix-input');
+      if (!target || target.disabled) return;
+      if (target.value.startsWith('-')) {
+        target.value = target.value.slice(1);
+      } else {
+        target.value = '-' + target.value;
+      }
+      target.focus();
+    }
+
+    function clearActiveInput() {
+      playSound('click');
+      const target = activeInputEl || document.querySelector('.matrix-input');
+      if (!target || target.disabled) return;
+      target.value = '';
+      target.focus();
+    }
+
+    function renderQuestion() {
+      questionChecked = false;
+      selectedMcqOption = null;
+      activeInputEl = null;
+
+      const q = currentQuestions[currentIndex];
+      const total = currentQuestions.length;
+
+      document.getElementById('questionCounterText').textContent = `Soal ${currentIndex + 1} dari ${total}`;
+      document.getElementById('questionTopicText').textContent = q.topic;
+      document.getElementById('questionProgressBar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+      document.getElementById('questionPrompt').textContent = q.prompt;
+
+      document.getElementById('feedbackBox').classList.add('hidden');
+      document.getElementById('validationWarning').classList.add('hidden');
+      document.getElementById('btnCheckAnswer').classList.remove('hidden');
+      document.getElementById('btnNextQuestion').classList.add('hidden');
+
+      const visualContainer = document.getElementById('questionVisualContainer');
+      const mcqContainer = document.getElementById('mcqOptionsContainer');
+      const mobileHelper = document.getElementById('mobileHelperBar');
+
+      if (q.type === 'mcq') {
+        visualContainer.innerHTML = createStaticMatrixHTML(q.matrixA, '');
+        mcqContainer.classList.remove('hidden');
+        mobileHelper.classList.add('hidden');
+
+        mcqContainer.innerHTML = '';
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = opt;
+          btn.className = 'mcq-btn btn-game text-left px-5 py-3.5 rounded-2xl border-2 border-slate-300 bg-white hover:border-[#1E40AF] font-bold text-[#0F2C59] text-base transition cursor-pointer';
+          btn.onclick = () => selectMcqChoice(btn, opt);
+          mcqContainer.appendChild(btn);
+        });
+      } else {
+        // Soal Operasi Penjumlahan atau Pengurangan Matriks
+        mcqContainer.classList.add('hidden');
+        mobileHelper.classList.remove('hidden');
+
+        const rows = q.expected.length;
+        const cols = q.expected[0].length;
+        const opSymbol = q.op === '+' ? '+' : '−';
+
+        visualContainer.innerHTML = `
+          ${createStaticMatrixHTML(q.matrixA, '')}
+          <div class="text-2xl sm:text-3xl font-extrabold text-amber-500 px-1">${opSymbol}</div>
+          ${createStaticMatrixHTML(q.matrixB, '')}
+          <div class="text-2xl sm:text-3xl font-extrabold text-[#0F2C59] px-1">=</div>
+          ${createInputMatrixHTML(rows, cols)}
+        `;
+
+        const firstInput = visualContainer.querySelector('.matrix-input');
+        if (firstInput) activeInputEl = firstInput;
+      }
+    }
+
+    function selectMcqChoice(btnEl, optionVal) {
+      if (questionChecked) return;
+      playSound('click');
+      selectedMcqOption = optionVal;
+      document.getElementById('validationWarning').classList.add('hidden');
+
+      document.querySelectorAll('.mcq-btn').forEach(b => {
+        b.classList.remove('border-amber-500', 'bg-amber-50', 'ring-2', 'ring-amber-400');
+        b.classList.add('border-slate-300', 'bg-white');
+      });
+      btnEl.classList.remove('border-slate-300', 'bg-white');
+      btnEl.classList.add('border-amber-500', 'bg-amber-50', 'ring-2', 'ring-amber-400');
+    }
+
+    // ================== 7. VALIDASI JAWABAN & PEMBAHASAN ==================
+    function checkCurrentAnswer() {
+      if (questionChecked) return;
+      const q = currentQuestions[currentIndex];
+      const warningEl = document.getElementById('validationWarning');
+
+      if (q.type === 'mcq') {
+        if (!selectedMcqOption) {
+          warningEl.textContent = '⚠️ Silakan pilih salah satu jawaban terlebih dahulu!';
+          warningEl.classList.remove('hidden');
+          playSound('wrong');
+          return;
+        }
+        warningEl.classList.add('hidden');
+        questionChecked = true;
+
+        const isCorrect = selectedMcqOption === q.answer;
+        if (isCorrect) levelCorrectCount++;
+
+        document.querySelectorAll('.mcq-btn').forEach(btn => {
+          btn.disabled = true;
+          if (btn.textContent === q.answer) {
+            btn.className = 'mcq-btn text-left px-5 py-3.5 rounded-2xl border-2 border-green-600 bg-green-100 text-green-900 font-extrabold text-base';
+          } else if (btn.textContent === selectedMcqOption && !isCorrect) {
+            btn.className = 'mcq-btn text-left px-5 py-3.5 rounded-2xl border-2 border-red-600 bg-red-100 text-red-900 font-extrabold text-base';
+          }
+        });
+
+        questionHistory.push({
+          number: currentIndex + 1,
+          topic: q.topic,
+          isCorrect
+        });
+
+        showFeedback(isCorrect, q.explanation);
+      } else {
+        // Validasi Input Matriks
+        const inputs = Array.from(document.querySelectorAll('.matrix-input'));
+        const hasEmpty = inputs.some(inp => inp.value.trim() === '' || inp.value.trim() === '-');
+        if (hasEmpty) {
+          warningEl.textContent = '⚠️ Isi seluruh kotak elemen matriks hasil dengan angka yang valid!';
+          warningEl.classList.remove('hidden');
+          playSound('wrong');
+          return;
+        }
+
+        warningEl.classList.add('hidden');
+        questionChecked = true;
+
+        let allElementsCorrect = true;
+        let stepLines = [];
+
+        inputs.forEach(inp => {
+          const r = parseInt(inp.dataset.r, 10);
+          const c = parseInt(inp.dataset.c, 10);
+          const userVal = parseInt(inp.value.trim(), 10);
+          const trueVal = q.expected[r][c];
+          const valA = q.matrixA[r][c];
+          const valB = q.matrixB[r][c];
+
+          inp.disabled = true;
+          if (userVal === trueVal) {
+            inp.classList.add('correct');
+          } else {
+            inp.classList.add('incorrect');
+            allElementsCorrect = false;
+          }
+
+          // Susun pembahasan langkah per elemen seletak
+          const formattedB = valB < 0 ? `(${valB})` : `${valB}`;
+          const opChar = q.op === '+' ? '+' : '−';
+          let extraNote = '';
+          if (q.op === '-' && valB < 0) {
+            extraNote = ` = ${valA} + ${Math.abs(valB)}`;
+          }
+          stepLines.push(
+            `• Elemen baris ${r + 1}, kolom ${c + 1}: <strong>${valA} ${opChar} ${formattedB}${extraNote} = ${trueVal}</strong>`
+          );
+        });
+
+        if (allElementsCorrect) levelCorrectCount++;
+
+        questionHistory.push({
+          number: currentIndex + 1,
+          topic: q.topic,
+          isCorrect: allElementsCorrect
+        });
+
+        showFeedback(allElementsCorrect, stepLines.join('<br/>'));
+      }
+
+      // Perbarui tampilan skor sementara
+      const currentPercentScore = Math.round((levelCorrectCount / currentQuestions.length) * 100);
+      document.getElementById('playCurrentScore').textContent = currentPercentScore;
+
+      document.getElementById('btnCheckAnswer').classList.add('hidden');
+      const nextBtn = document.getElementById('btnNextQuestion');
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = currentIndex === currentQuestions.length - 1 ? 'Lihat Hasil Akhir 🏆' : 'Lanjut Soal →';
+    }
+
+    function showFeedback(isCorrect, explanationHTML) {
+      const box = document.getElementById('feedbackBox');
+      const title = document.getElementById('feedbackTitle');
+      const exp = document.getElementById('feedbackExplanation');
+
+      box.classList.remove('hidden', 'bg-green-50', 'border-green-400', 'text-green-900', 'bg-red-50', 'border-red-400', 'text-red-900');
+
+      if (isCorrect) {
+        playSound('correct');
+        box.classList.add('bg-green-50', 'border-green-400', 'text-green-900');
+        title.innerHTML = '<span>🎉</span><span>Luar Biasa! Jawaban Kamu Tepat!</span>';
+      } else {
+        playSound('wrong');
+        box.classList.add('bg-red-50', 'border-red-400', 'text-red-900');
+        title.innerHTML = '<span>💡</span><span>Masih Ada yang Keliru — Pelajari Pembahasannya:</span>';
+      }
+
+      exp.innerHTML = explanationHTML;
+      setTimeout(() => {
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+    }
+
+    function nextQuestion() {
+      playSound('click');
+      if (currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        finishLevel();
+      }
+    }
+
+    // ================== 8. HALAMAN HASIL AKHIR & REKAP GURU ==================
+    function finishLevel() {
+      playSound('win');
+      completedLevels[currentLevel] = true;
+
+      const total = currentQuestions.length;
+      const finalScore = Math.round((levelCorrectCount / total) * 100);
+      const isMaster = finalScore >= 80;
+
+      const levelNames = {
+        1: 'Level 1: Kenali Matriks & Ordo',
+        2: 'Level 2: Misi Penjumlahan Matriks',
+        3: 'Level 3: Misi Pengurangan Matriks',
+        4: 'Misi Master (Evaluasi Campuran)'
+      };
+
+      document.getElementById('resultLevelSubtitle').textContent = levelNames[currentLevel].toUpperCase();
+      document.getElementById('resultBadgeIcon').textContent = isMaster ? '🏆' : '🌟';
+      document.getElementById('resultBadgeTitle').textContent = isMaster ? 'LENCANA: MATRIKS MASTER!' : 'LENCANA: PENJELAJAH MATRIKS!';
+      document.getElementById('finalScoreValue').textContent = finalScore;
+      document.getElementById('finalCorrectSummary').textContent = `Benar ${levelCorrectCount} dari ${total} Soal`;
+
+      const displayStudent = studentName || 'Siswa Matematika Fase F';
+      document.getElementById('resultStudentDisplay').textContent = `${displayStudent} • SMAN 4 Luwu Utara`;
+      document.getElementById('resultNameInput').value = studentName;
+
+      // Render riwayat soal
+      const historyList = document.getElementById('resultHistoryList');
+      historyList.innerHTML = '';
+      questionHistory.forEach(item => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between px-3 py-2 rounded-xl border ${
+          item.isCorrect ? 'bg-green-50 border-green-200 text-green-900' : 'bg-red-50 border-red-200 text-red-900'
+        }`;
+        row.innerHTML = `
+          <span class="font-semibold">Soal ${item.number}: ${item.topic}</span>
+          <span class="font-extrabold">${item.isCorrect ? '✅ Benar' : '❌ Perlu Latihan'}</span>
+        `;
+        historyList.appendChild(row);
+      });
+
+      document.getElementById('copyToast').classList.add('hidden');
+      showScreen('screen-result');
+    }
+
+    function getSummaryReportText() {
+      const nameToUse = studentName || document.getElementById('resultNameInput').value.trim() || 'Siswa Fase F';
+      const total = currentQuestions.length;
+      const finalScore = Math.round((levelCorrectCount / total) * 100);
+      const badge = finalScore >= 80 ? 'Matriks Master' : 'Penjelajah Matriks';
+      const levelNames = {
+        1: 'Level 1 (Kenali Matriks & Ordo)',
+        2: 'Level 2 (Misi Penjumlahan Matriks)',
+        3: 'Level 3 (Misi Pengurangan Matriks)',
+        4: 'Misi Master (Evaluasi Campuran)'
+      };
+
+      return (
+        `LAPORAN HASIL GAME MATRIKS MASTERS\n` +
+        `Sekolah: SMAN 4 Luwu Utara (Fase F)\n` +
+        `Nama Siswa: ${nameToUse}\n` +
+        `Misi: ${levelNames[currentLevel]}\n` +
+        `Skor Akhir: ${finalScore}/100 (Benar ${levelCorrectCount}/${total})\n` +
+        `Lencana: ${badge}`
+      );
+    }
+
+    function copyScoreSummary() {
+      playSound('click');
+      const reportText = getSummaryReportText();
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = reportText;
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempTextArea);
+
+      const toast = document.getElementById('copyToast');
+      toast.classList.remove('hidden');
+    }
+
+    function openRecapModal() {
+      playSound('click');
+      const nameToUse = studentName || document.getElementById('resultNameInput').value.trim() || 'Siswa Fase F';
+      const total = currentQuestions.length;
+      const finalScore = Math.round((levelCorrectCount / total) * 100);
+      const badge = finalScore >= 80 ? '🏆 Matriks Master' : '🌟 Penjelajah Matriks';
+      const levelNames = {
+        1: 'Level 1: Kenali Matriks & Ordo',
+        2: 'Level 2: Misi Penjumlahan Matriks',
+        3: 'Level 3: Misi Pengurangan Matriks',
+        4: 'Misi Master (10 Soal Campuran)'
+      };
+
+      const nowStr = new Date().toLocaleString('id-ID', {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      });
+
+      document.getElementById('recapModalName').textContent = nameToUse;
+      document.getElementById('recapModalLevel').textContent = levelNames[currentLevel];
+      document.getElementById('recapModalScore').textContent = `${finalScore} / 100 (${levelCorrectCount} benar dari ${total} soal)`;
+      document.getElementById('recapModalBadge').textContent = badge;
+      document.getElementById('recapModalTime').textContent = nowStr;
+
+      // Bangun URL pre-filled parameter (Perbaikan LK-4 agar nama & skor terisi otomatis)
+      const params = new URLSearchParams({
+        usp: 'pp_url',
+        nama_siswa: nameToUse,
+        sekolah: 'SMAN 4 Luwu Utara',
+        misi: levelNames[currentLevel],
+        skor: finalScore.toString(),
+        predikat: badge
+      });
+      const prefilledUrl = `https://docs.google.com/forms/d/e/1FAIpQLSf_MatriksMasters_SMAN4LuwuUtara/viewform?${params.toString()}`;
+      document.getElementById('googleFormPrefillLink').href = prefilledUrl;
+
+      document.getElementById('recapStatusNote').classList.add('hidden');
+      document.getElementById('recapModal').classList.remove('hidden');
+    }
+
+    function closeRecapModal() {
+      playSound('click');
+      document.getElementById('recapModal').classList.add('hidden');
+    }
+
+    function handleFormRedirect(e) {
+      e.preventDefault();
+      playSound('correct');
+      copyScoreSummary();
+      const note = document.getElementById('recapStatusNote');
+      note.innerHTML = `✅ Data rekap dengan parameter otomatis (<strong>${document.getElementById('recapModalName').textContent}</strong> — Skor <strong>${document.getElementById('recapModalScore').textContent}</strong>) telah disiapkan dan disalin ke clipboard! Silakan tempel/kirimkan ke tautan Google Forms kelas Anda.`;
+      note.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
+```[cite: 1]
